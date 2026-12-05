@@ -143,7 +143,7 @@
             transition: opacity 1.4s ease 0.15s;
         }
 
-        body.scene-ready #scene { opacity: 1; }
+        body.scene-ready #scene { opacity: 1; pointer-events: auto; touch-action: none; }
         body.no-3d #scene { display: none; }
 
         /* ---------- Masthead ---------- */
@@ -561,6 +561,97 @@
             object-fit: contain;
             mix-blend-mode: multiply;
             opacity: 0.9;
+            cursor: zoom-in;
+        }
+
+        .result-art:hover { opacity: 1; }
+
+        .result-art:focus-visible {
+            outline: 2px solid rgba(112, 78, 36, 0.55);
+            outline-offset: 3px;
+        }
+
+        /* ---------- Enlarged result illustration ---------- */
+        .art-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(10, 7, 3, 0.72);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.28s ease, visibility 0s linear 0.28s;
+        }
+
+        .art-modal.show {
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.28s ease;
+        }
+
+        .art-modal-card {
+            position: relative;
+            max-width: min(92vw, 640px);
+            max-height: 90vh;
+            padding: 30px 26px 18px;
+            border-radius: 14px;
+            border: 1px solid rgba(112, 78, 36, 0.65);
+            background:
+                repeating-linear-gradient(105deg, rgba(120, 86, 40, 0.045) 0 2px, rgba(255, 255, 255, 0) 2px 7px),
+                radial-gradient(130% 90% at 18% 0%, rgba(255, 251, 238, 0.98) 0%, rgba(240, 224, 191, 0.98) 48%, rgba(216, 190, 143, 0.99) 100%),
+                #e9d5ae;
+            box-shadow:
+                0 34px 90px rgba(0, 0, 0, 0.65),
+                0 2px 0 rgba(255, 250, 235, 0.5) inset,
+                0 0 0 5px rgba(120, 86, 40, 0.12) inset;
+            transform: scale(0.94);
+            transition: transform 0.28s cubic-bezier(0.2, 0.85, 0.25, 1);
+        }
+
+        .art-modal.show .art-modal-card { transform: scale(1); }
+
+        .art-modal-close {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 1px solid rgba(112, 78, 36, 0.35);
+            background: rgba(255, 250, 235, 0.45);
+            color: #6b4d27;
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .art-modal-close:hover { background: rgba(112, 78, 36, 0.16); color: #3a240d; }
+
+        .art-modal-img {
+            display: block;
+            width: min(72vw, 560px);
+            height: auto;
+            max-height: calc(90vh - 130px);
+            object-fit: contain;
+            margin: 0 auto;
+            mix-blend-mode: multiply;
+        }
+
+        .art-modal-caption {
+            margin: 8px 0 0;
+            text-align: center;
+            font-family: var(--serif-display);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: #8a6a3f;
         }
 
         .stats {
@@ -911,7 +1002,7 @@
         <p class="panel-eyebrow">The bones decree</p>
         <p id="panelQuestion" class="panel-question" hidden></p>
         <h2 id="panelTitle" class="panel-title"></h2>
-        <img id="panelArt" class="result-art" alt="" decoding="async">
+        <img id="panelArt" class="result-art" alt="" decoding="async" role="button" tabindex="0" title="Click to enlarge" aria-label="Enlarge the result illustration">
         <div class="stats">
             <div class="stat">
                 <span class="stat-label">Total</span>
@@ -928,6 +1019,14 @@
             <button id="closePanel2" class="panel-btn ghost" type="button">Close</button>
         </div>
     </aside>
+
+    <div id="artModal" class="art-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="artModalCaption">
+        <div class="art-modal-card">
+            <button id="artModalClose" class="art-modal-close" type="button" aria-label="Close enlarged illustration">&#215;</button>
+            <img id="artModalImg" class="art-modal-img" alt="" decoding="async">
+            <p id="artModalCaption" class="art-modal-caption"></p>
+        </div>
+    </div>
 
     <div id="live" class="sr-only" aria-live="polite"></div>
 
@@ -961,6 +1060,11 @@
         var live = document.getElementById('live');
         var darkModeToggle = document.getElementById('darkModeToggle');
         var soundToggle = document.getElementById('soundToggle');
+        var sceneCanvas = document.getElementById('scene');
+        var artModal = document.getElementById('artModal');
+        var artModalImg = document.getElementById('artModalImg');
+        var artModalCaption = document.getElementById('artModalCaption');
+        var artModalClose = document.getElementById('artModalClose');
 
         var DEFAULT_HINT = 'Cast the five astragali, and read the will of Olympus.';
         var CAST_HINT = 'The astragali are in the air\u2026';
@@ -1131,6 +1235,13 @@
         var panX = 0;
         var lastFrame = 0;
 
+        var raycaster = THREE ? new THREE.Raycaster() : null;
+        var pointerNdc = THREE ? new THREE.Vector2() : null;
+        var dragPlane = THREE ? new THREE.Plane() : null;
+        var dragHit = THREE ? new THREE.Vector3() : null;
+        var dragBone = null;
+        var dragPointerId = null;
+
         var BONE = { len: 1.42, height: 0.6, depth: 0.56, round: 0.13 };
         var GRAVITY = 26;
         var VALID_FACES = [1, 3, 4, 6];
@@ -1186,15 +1297,15 @@
 
         function paintIvory(ctx, width, height, seed) {
             var grad = ctx.createLinearGradient(0, 0, 0, height);
-            grad.addColorStop(0, '#f4e8d2');
-            grad.addColorStop(0.45, '#e9d7b7');
-            grad.addColorStop(1, '#d6bd94');
+            grad.addColorStop(0, '#fdfbf7');
+            grad.addColorStop(0.45, '#f7f3ea');
+            grad.addColorStop(1, '#ebe5d8');
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, width, height);
 
             var glow = ctx.createRadialGradient(width * 0.5, height * 0.42, height * 0.1, width * 0.5, height * 0.5, width * 0.6);
-            glow.addColorStop(0, 'rgba(255, 252, 242, 0.3)');
-            glow.addColorStop(1, 'rgba(139, 104, 60, 0.22)');
+            glow.addColorStop(0, 'rgba(255, 254, 250, 0.35)');
+            glow.addColorStop(1, 'rgba(150, 140, 120, 0.1)');
             ctx.fillStyle = glow;
             ctx.fillRect(0, 0, width, height);
 
@@ -1210,8 +1321,8 @@
                 var y = rnd() * height;
                 var alpha = 0.012 + rnd() * 0.05;
                 ctx.strokeStyle = rnd() > 0.52
-                    ? 'rgba(118, 86, 48, ' + alpha + ')'
-                    : 'rgba(255, 250, 236, ' + (alpha * 1.7) + ')';
+                    ? 'rgba(150, 139, 118, ' + (alpha * 0.55) + ')'
+                    : 'rgba(255, 253, 246, ' + (alpha * 1.5) + ')';
                 ctx.lineWidth = 0.5 + rnd() * 1.4;
                 ctx.beginPath();
                 ctx.moveTo(x, y);
@@ -1219,7 +1330,7 @@
                 ctx.stroke();
             }
             for (var k = 0; k < 200; k++) {
-                ctx.fillStyle = 'rgba(116, 84, 46, ' + (0.015 + rnd() * 0.05) + ')';
+                ctx.fillStyle = 'rgba(148, 137, 116, ' + (0.01 + rnd() * 0.03) + ')';
                 ctx.beginPath();
                 ctx.arc(rnd() * width, rnd() * height, 0.4 + rnd() * 1.6, 0, Math.PI * 2);
                 ctx.fill();
@@ -1541,10 +1652,10 @@
                 _axis = new THREE.Vector3();
                 _dq = new THREE.Quaternion();
 
-                var hemi = new THREE.HemisphereLight(0xfff2d8, 0x5c4530, 0.95);
+                var hemi = new THREE.HemisphereLight(0xfffaf0, 0x6a6258, 0.95);
                 scene.add(hemi);
 
-                var key = new THREE.DirectionalLight(0xffdfae, 1.55);
+                var key = new THREE.DirectionalLight(0xfff2df, 1.45);
                 key.position.set(-5.2, 8.5, 4.6);
                 key.castShadow = true;
                 key.shadow.mapSize.width = 2048;
@@ -1888,6 +1999,7 @@
         }
 
         function hidePanel() {
+            closeArtModal();
             answerPanel.classList.remove('show');
             answerPanel.setAttribute('aria-hidden', 'true');
             document.body.classList.remove('has-result');
@@ -1943,11 +2055,121 @@
         closePanel.addEventListener('click', hidePanel);
         closePanel2.addEventListener('click', hidePanel);
 
+        /* ---------------- Enlarged result illustration ---------------- */
+        function openArtModal() {
+            if (!panelArt.getAttribute('src')) return;
+            artModalImg.src = panelArt.src;
+            artModalImg.alt = panelArt.alt;
+            artModalCaption.textContent = panelTitle.textContent +
+                (panelCombo.textContent ? ' \u00B7 ' + panelCombo.textContent : '');
+            artModal.classList.add('show');
+            artModal.setAttribute('aria-hidden', 'false');
+            artModalClose.focus({ preventScroll: true });
+        }
+
+        function closeArtModal() {
+            if (!artModal.classList.contains('show')) return;
+            artModal.classList.remove('show');
+            artModal.setAttribute('aria-hidden', 'true');
+            if (artModal.contains(document.activeElement)) {
+                panelArt.focus({ preventScroll: true });
+            }
+        }
+
+        panelArt.addEventListener('click', openArtModal);
+        panelArt.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+                e.preventDefault();
+                openArtModal();
+            }
+        });
+        artModalClose.addEventListener('click', closeArtModal);
+        artModal.addEventListener('click', function (e) {
+            if (e.target === artModal) closeArtModal();
+        });
+
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && answerPanel.classList.contains('show')) {
+            if (e.key !== 'Escape') return;
+            if (artModal.classList.contains('show')) {
+                closeArtModal();
+                return;
+            }
+            if (answerPanel.classList.contains('show')) {
                 hidePanel();
             }
         });
+
+        /* ---------------- Dragging settled bones ---------------- */
+        function pickBone(clientX, clientY) {
+            if (!sceneReady || casting || !raycaster) return null;
+            pointerNdc.set(
+                (clientX / window.innerWidth) * 2 - 1,
+                -(clientY / window.innerHeight) * 2 + 1
+            );
+            raycaster.setFromCamera(pointerNdc, camera);
+            var found = null;
+            for (var i = 0; i < bones.length; i++) {
+                var bone = bones[i];
+                if (bone.state !== 'idle' && bone.state !== 'settled') continue;
+                var hits = raycaster.intersectObject(bone.mesh, true);
+                if (hits.length && (!found || hits[0].distance < found.distance)) {
+                    found = { bone: bone, distance: hits[0].distance };
+                }
+            }
+            return found ? found.bone : null;
+        }
+
+        function onCanvasPointerDown(e) {
+            if ((e.button !== undefined && e.button !== 0) || dragBone) return;
+            var bone = pickBone(e.clientX, e.clientY);
+            if (!bone) return;
+            dragBone = bone;
+            dragPointerId = e.pointerId;
+            bone.state = 'drag';
+            dragPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 1, 0), bone.mesh.position);
+            if (sceneCanvas.setPointerCapture) sceneCanvas.setPointerCapture(e.pointerId);
+            sceneCanvas.style.cursor = 'grabbing';
+            e.preventDefault();
+        }
+
+        function onCanvasPointerMove(e) {
+            if (dragBone) {
+                if (e.pointerId !== dragPointerId) return;
+                pointerNdc.set(
+                    (e.clientX / window.innerWidth) * 2 - 1,
+                    -(e.clientY / window.innerHeight) * 2 + 1
+                );
+                raycaster.setFromCamera(pointerNdc, camera);
+                if (raycaster.ray.intersectPlane(dragPlane, dragHit)) {
+                    dragBone.mesh.position.x = clamp(dragHit.x, -4.6, 4.6);
+                    dragBone.mesh.position.z = clamp(dragHit.z, -2.4, 4.6);
+                }
+                e.preventDefault();
+                return;
+            }
+            sceneCanvas.style.cursor = pickBone(e.clientX, e.clientY) ? 'grab' : '';
+        }
+
+        function endBoneDrag(e) {
+            if (!dragBone) return;
+            if (e && e.pointerId !== undefined && e.pointerId !== dragPointerId) return;
+            dragBone.state = 'settled';
+            if (dragPointerId !== null && sceneCanvas.hasPointerCapture &&
+                sceneCanvas.hasPointerCapture(dragPointerId)) {
+                sceneCanvas.releasePointerCapture(dragPointerId);
+            }
+            dragBone = null;
+            dragPointerId = null;
+            sceneCanvas.style.cursor = '';
+        }
+
+        sceneCanvas.addEventListener('pointerdown', onCanvasPointerDown);
+        sceneCanvas.addEventListener('pointermove', onCanvasPointerMove);
+        sceneCanvas.addEventListener('pointerleave', function () {
+            if (!dragBone) sceneCanvas.style.cursor = '';
+        });
+        window.addEventListener('pointerup', endBoneDrag);
+        window.addEventListener('pointercancel', endBoneDrag);
 
         /* ---------------- Boot ---------------- */
         updateLayoutClass();
