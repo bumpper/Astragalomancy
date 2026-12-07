@@ -498,6 +498,9 @@
             pointer-events: none;
         }
 
+        .masthead { transition: opacity 0.3s ease; }
+        body.has-result:not(.layout-side) .masthead { opacity: 0; }
+
         .panel-close {
             position: absolute;
             top: 10px;
@@ -902,15 +905,49 @@
         @media (max-width: 420px) {
             .ask-row { gap: 7px; }
             #tossButton { padding: 0 15px; }
-            .masthead { width: calc(100vw - 124px); }
-            .controls { gap: 5px; }
-            .round-btn { width: 30px; height: 30px; }
-            .toggle-switch { width: 38px; height: 22px; }
-            .toggle-switch::before { width: 16px; height: 16px; }
-            .toggle-switch.active::before { transform: translateX(16px); }
-            .toggle-switch .mode-icon { width: 10px; height: 10px; }
-            .toggle-switch .sun { right: 4px; }
-            .toggle-switch .moon { left: 4px; }
+        }
+
+        /* ---------- Phones: large tap targets and text ---------- */
+        @media (max-width: 600px) {
+            .controls { top: 12px; right: 10px; gap: 10px; }
+            .round-btn { width: 48px; height: 48px; font-size: 20px; }
+            .round-btn svg { width: 23px; height: 23px; }
+            .toggle-switch { width: 64px; height: 38px; border-radius: 38px; }
+            .toggle-switch::before { top: 3px; left: 2px; width: 30px; height: 30px; }
+            .toggle-switch.active::before { transform: translateX(28px); }
+            .toggle-switch .mode-icon { width: 17px; height: 17px; }
+            .toggle-switch .sun { right: 9px; }
+            .toggle-switch .moon { left: 9px; }
+
+            .masthead { top: 74px; left: 12px; width: calc(100vw - 24px); }
+            .masthead h1 { font-size: clamp(22px, 6.4vw, 28px); letter-spacing: 0.08em; }
+            .masthead .subtitle { font-size: 9px; letter-spacing: 0.24em; }
+            .masthead .rule { margin-top: 8px; }
+
+            .consult { top: 132px; padding: 14px 14px 11px; }
+            .eyebrow { font-size: 11.5px; margin-bottom: 9px; }
+            #questionInput { height: 54px; font-size: 17.5px; padding: 0 14px; }
+            #questionInput::placeholder { font-size: 17px; }
+            #tossButton { height: 54px; padding: 0 20px; font-size: 16.5px; }
+            .hint-row { margin-top: 8px; }
+            #stageHint { font-size: 14px; }
+            #resetButton { font-size: 11px; }
+
+            .answer-panel { max-height: min(50vh, 460px); max-height: 50dvh; padding: 19px 18px 16px; }
+            .panel-close { width: 36px; height: 36px; font-size: 22px; }
+            .panel-eyebrow { font-size: 11px; }
+            .panel-question { font-size: 16px; }
+            .panel-title { font-size: 23px; }
+            .result-art { max-height: 118px; margin: 6px auto 10px; }
+            .stat-label { font-size: 10px; }
+            .stat-value { font-size: 26px; }
+            .stat-value.combo { font-size: 24px; }
+            .panel-text { font-size: 17.5px; line-height: 1.5; }
+            .panel-btn { height: 44px; padding: 0 18px; font-size: 11px; }
+            .panel-actions { bottom: -16px; margin: 4px -18px -16px; padding: 10px 18px 16px; }
+
+            .art-modal-img { width: min(86vw, 600px); }
+            .art-modal-caption { font-size: 12px; }
         }
 
         @media (max-height: 620px) {
@@ -936,6 +973,17 @@
             }
 
             body.has-result .consult { opacity: 0; pointer-events: none; }
+        }
+
+        @media (max-width: 600px) and (max-height: 620px) {
+            .masthead { top: 64px; }
+            .masthead h1 { font-size: 20px; }
+            .masthead .subtitle,
+            .masthead .rule { display: none; }
+            .consult { top: 92px; }
+            .hint-row { display: flex; }
+            .result-art { display: block; max-height: 96px; }
+            .answer-panel { max-height: 48dvh; }
         }
 
         .sr-only {
@@ -1069,7 +1117,6 @@
         var DEFAULT_HINT = 'Cast the five astragali, and read the will of Olympus.';
         var CAST_HINT = 'The astragali are in the air\u2026';
         var READ_HINT = 'The bones have spoken. Ask again when you are ready.';
-        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         var casting = false;
         var currentReading = null;
@@ -1242,7 +1289,14 @@
         var dragBone = null;
         var dragPointerId = null;
 
-        var BONE = { len: 1.42, height: 0.6, depth: 0.56, round: 0.13 };
+        // Phones get larger bones for legibility; slot spacing still clears them.
+        var BONE_UPSCALE = window.matchMedia && window.matchMedia('(max-width: 600px)').matches ? 1.2 : 1;
+        var BONE = {
+            len: 1.42 * BONE_UPSCALE,
+            height: 0.6 * BONE_UPSCALE,
+            depth: 0.56 * BONE_UPSCALE,
+            round: 0.13 * BONE_UPSCALE
+        };
         var GRAVITY = 26;
         var VALID_FACES = [1, 3, 4, 6];
         var STILL_YAW = 0.9;
@@ -1737,7 +1791,7 @@
         function beginSettle(bone, now) {
             bone.state = 'settle';
             bone.settleStart = now;
-            bone.settleDur = reduceMotion ? 0.12 : rand(0.46, 0.62);
+            bone.settleDur = rand(0.46, 0.62);
             bone.fromPos.copy(bone.mesh.position);
             bone.fromQ.copy(bone.mesh.quaternion);
             bone.toPos.copy(restPositionFor(bone, true));
@@ -1923,18 +1977,6 @@
             }
         }
 
-        function placeBonesInstantly(values) {
-            for (var i = 0; i < bones.length; i++) {
-                var bone = bones[i];
-                bone.value = values[i];
-                bone.state = 'settled';
-                bone.contact = 3;
-                bone.mesh.visible = true;
-                bone.mesh.position.copy(restPositionFor(bone, true));
-                bone.mesh.quaternion.copy(restQuaternion(bone.value, rand(-STILL_YAW, STILL_YAW)));
-            }
-        }
-
         function castBones() {
             if (casting) return;
 
@@ -1949,16 +1991,12 @@
             audioContext();
 
             if (!sceneReady) {
-                setTimeout(revealReading, reduceMotion ? 120 : 420);
+                setTimeout(revealReading, 420);
                 return;
             }
 
-            if (reduceMotion) {
-                placeBonesInstantly(reading.values);
-                setTimeout(revealReading, 240);
-                return;
-            }
-
+            // Always animate the toss: mobile browsers often report
+            // prefers-reduced-motion, which used to skip the flight entirely.
             throwBones(reading.values);
         }
 
@@ -2020,7 +2058,7 @@
                 bone.value = VALID_FACES[Math.floor(Math.random() * VALID_FACES.length)];
                 bone.returnToQ = restQuaternion(bone.value, rand(-STILL_YAW, STILL_YAW));
                 bone.returnStart = performance.now();
-                bone.returnDur = reduceMotion ? 0.05 : 0.45;
+                bone.returnDur = 0.45;
                 bone.state = 'return';
                 bone.mesh.visible = true;
             }
@@ -2032,7 +2070,7 @@
             tossButton.disabled = false;
             questionForm.removeAttribute('aria-busy');
             questionInput.value = '';
-            stageHint.textContent = DEFAULT_HINT;
+            stageHint.textContent = motionSeen ? HINT_SHAKE : DEFAULT_HINT;
             hidePanel();
             if (sceneReady) resetBones(true);
             live.textContent = '';
@@ -2170,6 +2208,110 @@
         });
         window.addEventListener('pointerup', endBoneDrag);
         window.addEventListener('pointercancel', endBoneDrag);
+
+        /* ---------- Shake to cast (mobile) ---------- */
+
+        // ~30% of a typical ±4g accelerometer range (39 m/s²), so casual handling stays quiet
+        var SHAKE_IMPULSE = 11.8;
+        var HINT_SHAKE = 'Cast the five astragali \u2014 or shake your device';
+        var HINT_TAP = 'Tap the screen once to enable shake-to-cast';
+        var HINT_BLOCKED = 'Shake-to-cast is blocked in this browser \u2014 use the Toss button';
+        var HINT_UNAVAILABLE = 'Shake-to-cast isn\u2019t available in this browser \u2014 use the Toss button';
+        var shakeHits = [];
+        var shakeReadyAt = 0;
+        var motionListening = false;
+        var motionRequested = false;
+        var motionPrev = null;
+        var motionSeen = false;
+        var motionWatchdog = null;
+        var touchCapable = (navigator.maxTouchPoints || 0) > 0 ||
+            !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
+        function shakeImpulse(e) {
+            var fallback = 0;
+            var acc = e.accelerationIncludingGravity;
+            if (acc && typeof acc.x === 'number' && isFinite(acc.x)) {
+                if (motionPrev) {
+                    var dx = acc.x - motionPrev.x, dy = acc.y - motionPrev.y, dz = acc.z - motionPrev.z;
+                    fallback = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                }
+                motionPrev = { x: acc.x, y: acc.y, z: acc.z };
+            }
+            var lin = e.acceleration;
+            if (lin && typeof lin.x === 'number' && isFinite(lin.x)) {
+                var m = Math.sqrt(lin.x * lin.x + lin.y * lin.y + lin.z * lin.z);
+                if (m > 0.5) return m;
+            }
+            return fallback;
+        }
+
+        function onDeviceMotion(e) {
+            if (!motionSeen) {
+                motionSeen = true;
+                if (motionWatchdog) {
+                    clearTimeout(motionWatchdog);
+                    motionWatchdog = null;
+                }
+                if (touchCapable) stageHint.textContent = HINT_SHAKE;
+            }
+            var now = performance.now();
+            var impulse = shakeImpulse(e);
+            if (impulse < SHAKE_IMPULSE) return;
+            shakeHits.push(now);
+            while (shakeHits.length && now - shakeHits[0] > 900) shakeHits.shift();
+            var strong = impulse >= SHAKE_IMPULSE * 1.8;
+            if (!strong && shakeHits.length < 2) return;
+            if (casting || now < shakeReadyAt) return;
+            shakeHits.length = 0;
+            shakeReadyAt = now + 2000;
+            castBones();
+        }
+
+        function listenForShakes() {
+            if (motionListening || !window.DeviceMotionEvent) return;
+            motionListening = true;
+            motionSeen = false;
+            window.addEventListener('devicemotion', onDeviceMotion, { passive: true });
+            if (!touchCapable) return;
+            stageHint.textContent = HINT_SHAKE;
+            // Some iOS browsers report "granted" but never deliver sensor data
+            motionWatchdog = setTimeout(function () {
+                motionWatchdog = null;
+                if (motionSeen || document.visibilityState !== 'visible') return;
+                stageHint.textContent = HINT_UNAVAILABLE;
+                motionListening = false;
+                window.removeEventListener('devicemotion', onDeviceMotion);
+            }, 4000);
+        }
+
+        function requestMotionAccess() {
+            if (motionRequested || motionListening || !window.DeviceMotionEvent) return;
+            motionRequested = true;
+            if (typeof DeviceMotionEvent.requestPermission === 'function') {
+                DeviceMotionEvent.requestPermission().then(function (state) {
+                    if (state === 'granted') listenForShakes();
+                    else if (touchCapable) stageHint.textContent = HINT_BLOCKED;
+                }).catch(function () {
+                    // WebKit rejects calls made outside a user gesture; retry on the next tap
+                    motionRequested = false;
+                });
+            } else {
+                listenForShakes();
+            }
+        }
+
+        if (window.DeviceMotionEvent) {
+            var motionGestures = ['pointerdown', 'touchend', 'click', 'keydown'];
+            for (var g = 0; g < motionGestures.length; g++) {
+                window.addEventListener(motionGestures[g], requestMotionAccess, { passive: true });
+            }
+            if (touchCapable && typeof DeviceMotionEvent.requestPermission === 'function') {
+                // iOS only shows the motion prompt after a real user gesture
+                stageHint.textContent = HINT_TAP;
+            } else {
+                requestMotionAccess();
+            }
+        }
 
         /* ---------------- Boot ---------------- */
         updateLayoutClass();
