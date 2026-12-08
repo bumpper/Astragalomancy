@@ -7,9 +7,9 @@
     <title>Astragalomancy - Ancient Dice Divination with Knuckle Bones</title>
 
     <!-- Enhanced Meta Tags -->
-    <meta name="Rating" content="general" />
-    <meta name="DESCRIPTION" content="Practice ancient astragalomancy divination by tossing five 3D sheep knuckle bones onto a marble terrace in ancient Greece. Ask your question and receive divine guidance through this time-honored Greek fortune-telling method with 56 traditional interpretations." />
-    <meta name="KEYWORDS" content="astragalomancy, knuckle bone divination, ancient dice, sheep bones, Greek divination, bone casting, fortune telling, ancient oracle, divination bones, astragali" />
+    <meta name="rating" content="general" />
+    <meta name="description" content="Cast five 3D knuckle bones on an ancient Greek terrace and read one of 56 traditional astragalomancy oracle verses — free divination in your browser." />
+    <meta name="keywords" content="astragalomancy, knuckle bone divination, ancient dice, sheep bones, Greek divination, bone casting, fortune telling, ancient oracle, divination bones, astragali" />
     <meta name="author" content="Radius.Center" />
     <meta name="distribution" content="Global" />
     <meta name="robots" content="FOLLOW,INDEX" />
@@ -24,11 +24,17 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Radius.Center">
     <meta property="og:image" content="https://radius.center/astragalomancy/greece-bg.jpg">
+    <meta property="og:image:width" content="1792">
+    <meta property="og:image:height" content="1024">
+    <meta property="og:image:alt" content="Marble terrace of an ancient Greek temple overlooking the Aegean Sea at sunset">
+    <meta property="og:locale" content="en_US">
 
     <!-- Twitter Card Meta Tags -->
-    <meta name="twitter:card" content="summary">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Astragalomancy - Ancient Bone Divination">
-    <meta name="twitter:description" content="Ancient Greek divination using sheep knuckle bones for spiritual guidance">
+    <meta name="twitter:description" content="Cast five sheep knuckle bones on an ancient Greek terrace and read one of 56 traditional oracle verses.">
+    <meta name="twitter:image" content="https://radius.center/astragalomancy/greece-bg.jpg">
+    <meta name="twitter:image:alt" content="Marble terrace of an ancient Greek temple overlooking the Aegean Sea at sunset">
 
     <!-- Language and Hreflang -->
     <meta name="language" content="en">
@@ -42,8 +48,12 @@
       "name": "Astragalomancy Divination Tool",
       "description": "Ancient Greek knuckle bone divination system for spiritual guidance and fortune telling, cast as a three-dimensional oracle game",
       "url": "https://radius.center/astragalomancy/astragalomancy.html",
+      "image": "https://radius.center/astragalomancy/greece-bg.jpg",
       "applicationCategory": "Entertainment",
       "operatingSystem": "Web Browser",
+      "browserRequirements": "Requires JavaScript and WebGL",
+      "isAccessibleForFree": true,
+      "inLanguage": "en",
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -998,6 +1008,23 @@
             border: 0;
         }
 
+        .noscript-note {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            transform: translateX(-50%);
+            z-index: 40;
+            width: min(560px, calc(100vw - 32px));
+            padding: 18px 20px;
+            border-radius: 12px;
+            background: rgba(24, 16, 9, 0.94);
+            border: 1px solid rgba(236, 205, 148, 0.32);
+            color: #f6ead2;
+            font-size: 17px;
+            line-height: 1.55;
+        }
+        .noscript-note a { color: #f7dfae; }
+
         @media (prefers-reduced-motion: reduce) {
             * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
         }
@@ -1008,6 +1035,11 @@
     <div class="bg-veil" aria-hidden="true"></div>
     <div class="night-veil" aria-hidden="true"></div>
     <canvas id="scene" role="img" aria-label="Five sheep knuckle bones resting on a marble terrace"></canvas>
+    <noscript>
+        <div class="noscript-note">
+            <p><strong>Astragalomancy</strong> is an interactive 3D oracle: five sheep knuckle bones are cast onto a marble terrace, and the faces that turn up select one of fifty-six traditional ancient Greek readings. The 3D casting needs JavaScript, but the full instructions, the history of the practice and every reading are in the <a href="help.html">help and companion guide</a>.</p>
+        </div>
+    </noscript>
 
     <header class="masthead">
         <h1>Astragalomancy</h1>
@@ -1030,7 +1062,7 @@
             <svg class="mode-icon sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="currentColor"/><g stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M8 1.4v1.4M8 13.2v1.4M1.4 8h1.4M13.2 8h1.4M3.1 3.1l1 1M11.9 11.9l1 1M12.9 3.1l-1 1M4.1 11.9l-1 1"/></g></svg>
             <svg class="mode-icon moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.4 9.7A5.7 5.7 0 0 1 6.3 2.6a5.8 5.8 0 1 0 7.1 7.1z" fill="currentColor"/></svg>
         </div>
-        <a href="help.html" class="round-btn" title="Help Documentation" aria-label="Help Documentation">?</a>
+        <a href="help.html" class="round-btn" title="Help and companion guide" aria-label="Help and companion guide">?</a>
     </div>
 
     <form id="questionForm" class="consult" autocomplete="off">
