@@ -4,13 +4,15 @@
 
 [Cast the bones](https://radius.center/astragalomancy/astragalomancy.html) · [Companion guide](https://radius.center/astragalomancy/help.html)
 
+Current version: **1.4.0** — see [Version history](#version-history) and the [version badge on the help page](https://radius.center/astragalomancy/help.html).
+
 ---
 
 A small browser oracle that casts five sheep knuckle bones (astragali) onto a marble terrace in 3D. When the bones come to rest, the faces turned upward — each a **1, 3, 4 or 6** — are added to a total between **5 and 30**, and the exact combination selects one of the fifty-six traditional Greek readings.
 
 The practice is *astragalomancy* (also spelled *astragyromancy*): divination by casting ankle bones, one of the oldest forms of cleromancy — divination by lots, where chance itself is treated as a message.
 
-**Contents:** [How to use](#how-to-use-the-oracle) · [The four faces](#the-four-faces) · [The old art](#the-old-art-of-astragalomancy) · [How to ask well](#how-to-ask-well) · [Your own set](#if-you-cast-with-your-own-set) · [All 56 readings](#all-fifty-six-readings) · [About this repository](#about-this-repository) · [FAQ](#questions)
+**Contents:** [How to use](#how-to-use-the-oracle) · [The four faces](#the-four-faces) · [The old art](#the-old-art-of-astragalomancy) · [How to ask well](#how-to-ask-well) · [Your own set](#if-you-cast-with-your-own-set) · [All 56 readings](#all-fifty-six-readings) · [About this repository](#about-this-repository) · [Install it yourself](#install-it-on-your-own-web-server) · [Android app](#android-app) · [Version history](#version-history) · [FAQ](#questions)
 
 ## How to use the oracle
 
@@ -193,11 +195,66 @@ This is a self-contained, static web app — no build step, no dependencies to i
 | `astragalomancy.html` | The oracle itself: 3D scene, bone physics, sound, interface and oracle data in one file. |
 | `help.html` | The companion guide: instructions, history, the four faces, casting practice and the full reading table. |
 | `index.html` | Landing stub that redirects to `astragalomancy.html` (keeps mobile browsers at the right scale). |
+| `VERSION` | Current app version (semantic `MAJOR.MINOR.PATCH`) — the source of truth for releases. |
+| `manifest.json`, `icons/` | PWA manifest and 192/512/maskable icons for Add to Home Screen and the Android app. |
+| `astragalomancy.apk` | Android app: Trusted Web Activity wrapper around the live site (see [Android app](#android-app)). |
+| `INSTALL.sh`, `INSTALL.ps1` | Self-host installers for macOS/Linux and Windows (see [Install it on your own web server](#install-it-on-your-own-web-server)). |
 | `three.min.js` | Vendored Three.js r152.2 (UMD), used for the 3D terrace and bones. |
 | `1.png`, `3.png`, `4.png`, `6.png` | Engravings of the four marked faces. |
 | `NN-ttttt-Name.png` | Illustration for each of the fifty-six readings, named by table number, faces and title. |
 
 To run locally, open `astragalomancy.html` in a browser, or serve the folder with any static file server. On phones, shake to cast (motion permission is requested on iOS); *Toss* always works as a fallback.
+
+## Install it on your own web server
+
+Astragalomancy is static files, so it runs on any web server. Two installers are included; the scripts detect the OS and web server they are run on:
+
+| OS | Script | How to run |
+|----|--------|------------|
+| macOS | `INSTALL.sh` | Terminal: `./INSTALL.sh` (or `bash INSTALL.sh`) |
+| Linux | `INSTALL.sh` | Terminal: `./INSTALL.sh` (or `sudo bash INSTALL.sh`) |
+| Windows | `INSTALL.ps1` | PowerShell as Administrator: `powershell -ExecutionPolicy Bypass -File .\INSTALL.ps1` |
+
+Each script:
+
+1. Detects the operating system and package manager (apt, dnf, yum, pacman, zypper, Homebrew, winget/Chocolatey, IIS on Windows).
+2. Checks the pre-requirements — Git and a web server (Apache or Nginx on macOS/Linux, IIS on Windows). Astragalomancy is static HTML, JavaScript and WebGL, so it needs no Node.js, PHP or database.
+3. If something is missing, explains that it is needed and asks before installing the latest stable version. If it is already installed, checks whether a newer stable version is available and asks whether you would like to upgrade — the upgrade is optional.
+4. Clones the latest version of the app from `https://github.com/bumpper/Astragalomancy.git` and copies it into the web server's document root in a folder named `astragalomancy`, e.g. `/var/www/html/astragalomancy`, `/Library/WebServer/Documents/astragalomancy`, or `C:\inetpub\wwwroot\astragalomancy`.
+5. Prints the installed version, folder, URL (`http://localhost/astragalomancy/`), help page and Android APK link when finished.
+
+Options: `--yes` / `-Yes` accept the prompts non-interactively, `--dry-run` / `-DryRun` show what would happen without changing anything, and `--webroot DIR` / `-WebRoot DIR` override the detected document root. `INSTALL.sh` also accepts `--server apache|nginx`.
+
+## Android app
+
+`astragalomancy.apk` is the Astragalomancy web app wrapped as an Android Trusted Web Activity, pointing at `https://radius.center/astragalomancy/`. It opens full-screen without browser controls and always shows the live site, so web updates appear in the installed app automatically. The APK's `versionName` mirrors the web app's version (`VERSION`) and its `versionCode` is `major*10000 + minor*100 + patch` (1.4.0 -> 10400).
+
+- Download or sideload: `https://radius.center/astragalomancy/astragalomancy.apk` — copy it to the phone and tap it, or `adb install astragalomancy.apk`.
+- Package: `center.radius.astragalomancy`; signing certificate SHA-256 is verified through `https://radius.center/.well-known/assetlinks.json` (the entry to merge is written to `astragalomancy-android/assetlinks.json`).
+- Rebuilt on every release: bump `VERSION`, update the version badge and README, then run the Android build (`astragalomancy-android/build-apk.sh` on the maintainer's PC), which regenerates the APK as `astragalomancy.apk` and copies it into this folder.
+- iOS: `astragalomancy.ipa` is built separately on a Mac from the Xcode project in `astragalomancy-ios/` (`./build-ipa.sh`); releases built on Windows do not include it. On iPhone/iPad the same PWA can be installed from Safari via **Share > Add to Home Screen**.
+
+## Version history
+
+Versioning is semantic (`MAJOR.MINOR.PATCH`): new features bump the minor version, fixes and housekeeping bump the patch version. `VERSION` is the source of truth. On every update, the same number must be updated in all of these places:
+
+1. `VERSION`
+2. The **Current version** line at the top of this README (`Current version: **X.Y.Z**`) and a new row in the [Version history](#version-history) table
+3. The version badge at the top of `help.html` and the `app-version` meta tags in `astragalomancy.html` and `help.html`
+4. The Android `versionName` (via `astragalomancy-android/build-apk.sh`, which reads `VERSION`) and the IPA build number on macOS (`astragalomancy-ios/build-ipa.sh`)
+
+| Version | Date | Changes |
+|---------|------|---------|
+| 1.0.0 | 2025-10-03 | First release: 3D knuckle-bone oracle with the 56 traditional readings and companion guide |
+| 1.0.1 | 2025-11-09 | Tauri configs, icon set, and Tauri package updates |
+| 1.0.2 | 2026-07-14 | Visual Studio solution files added |
+| 1.1.0 | 2026-11-26 | Layout changes |
+| 1.2.0 | 2026-12-05 | Revamped 3D interface: bones toss, bounce and settle on their faces; mobile layout and no-throw fixes |
+| 1.3.0 | 2026-12-06 | New help page: how to use the oracle, the history, the four faces, casting practice and all 56 readings |
+| 1.3.1 | 2026-12-07 | README with all 56 verses, repo metadata, and SEO (structured data, social cards, canonical URLs) |
+| 1.4.0 | 2026-12-23 | Version tracking (`VERSION` file and version badge on the help page), PWA manifest and icons, Android APK (`astragalomancy.apk`), iOS project scaffold, and `INSTALL.sh` / `INSTALL.ps1` installers |
+
+Earlier versions are reconstructed from the repository history before versioning was introduced; 1.4.0 is the first release with an explicit `VERSION` file.
 
 ## Questions
 
