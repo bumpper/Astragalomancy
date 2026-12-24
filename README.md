@@ -4,7 +4,7 @@
 
 [Cast the bones](https://radius.center/astragalomancy/astragalomancy.html) · [Companion guide](https://radius.center/astragalomancy/help.html)
 
-Current version: **1.4.0** — see [Version history](#version-history) and the [version badge on the help page](https://radius.center/astragalomancy/help.html).
+Current version: **1.4.1** — see [Version history](#version-history) and the [version badge on the help page](https://radius.center/astragalomancy/help.html).
 
 ---
 
@@ -199,6 +199,7 @@ This is a self-contained, static web app — no build step, no dependencies to i
 | `manifest.json`, `icons/` | PWA manifest and 192/512/maskable icons for Add to Home Screen and the Android app. |
 | `astragalomancy.apk` | Android app: Trusted Web Activity wrapper around the live site (see [Android app](#android-app)). |
 | `INSTALL.sh`, `INSTALL.ps1` | Self-host installers for macOS/Linux and Windows (see [Install it on your own web server](#install-it-on-your-own-web-server)). |
+| `.gitignore` | Keeps the local packaging projects (`astragalomancy-android/`, `astragalomancy-ios/`) out of the repo. |
 | `three.min.js` | Vendored Three.js r152.2 (UMD), used for the 3D terrace and bones. |
 | `1.png`, `3.png`, `4.png`, `6.png` | Engravings of the four marked faces. |
 | `NN-ttttt-Name.png` | Illustration for each of the fifty-six readings, named by table number, faces and title. |
@@ -227,12 +228,13 @@ Options: `--yes` / `-Yes` accept the prompts non-interactively, `--dry-run` / `-
 
 ## Android app
 
-`astragalomancy.apk` is the Astragalomancy web app wrapped as an Android Trusted Web Activity, pointing at `https://radius.center/astragalomancy/`. It opens full-screen without browser controls and always shows the live site, so web updates appear in the installed app automatically. The APK's `versionName` mirrors the web app's version (`VERSION`) and its `versionCode` is `major*10000 + minor*100 + patch` (1.4.0 -> 10400).
+`astragalomancy.apk` is the Astragalomancy web app wrapped as an Android Trusted Web Activity, pointing at `https://radius.center/astragalomancy/`. It opens full-screen without browser controls and always shows the live site, so web updates appear in the installed app automatically. The APK's `versionName` mirrors the web app's version (`VERSION`) and its `versionCode` is `major*10000 + minor*100 + patch` (1.4.1 -> 10401).
 
 - Download or sideload: `https://radius.center/astragalomancy/astragalomancy.apk` — copy it to the phone and tap it, or `adb install astragalomancy.apk`.
 - Package: `center.radius.astragalomancy`; signing certificate SHA-256 is verified through `https://radius.center/.well-known/assetlinks.json` (the entry to merge is written to `astragalomancy-android/assetlinks.json`).
-- Rebuilt on every release: bump `VERSION`, update the version badge and README, then run the Android build (`astragalomancy-android/build-apk.sh` on the maintainer's PC), which regenerates the APK as `astragalomancy.apk` and copies it into this folder.
+- Rebuilt on every release: bump `VERSION`, update the version badge and README, then run the Android build (`cd astragalomancy-android && ./build-apk.sh` on the maintainer's PC), which regenerates the APK as `astragalomancy.apk` in this folder.
 - iOS: `astragalomancy.ipa` is built separately on a Mac from the Xcode project in `astragalomancy-ios/` (`./build-ipa.sh`); releases built on Windows do not include it. On iPhone/iPad the same PWA can be installed from Safari via **Share > Add to Home Screen**.
+- The packaging build projects live inside this folder: `astragalomancy-android/` (TWA generator, Gradle build, signing keystore) and `astragalomancy-ios/` (XcodeGen WKWebView project for macOS). Both are listed in `.gitignore` so they stay out of the repo; because `astragalomancy-android/` holds the signing keystore and its passwords, never upload `astragalomancy-android/` or `astragalomancy-ios/` to the web server.
 
 ## Version history
 
@@ -253,6 +255,7 @@ Versioning is semantic (`MAJOR.MINOR.PATCH`): new features bump the minor versio
 | 1.3.0 | 2026-12-06 | New help page: how to use the oracle, the history, the four faces, casting practice and all 56 readings |
 | 1.3.1 | 2026-12-07 | README with all 56 verses, repo metadata, and SEO (structured data, social cards, canonical URLs) |
 | 1.4.0 | 2026-12-23 | Version tracking (`VERSION` file and version badge on the help page), PWA manifest and icons, Android APK (`astragalomancy.apk`), iOS project scaffold, and `INSTALL.sh` / `INSTALL.ps1` installers |
+| 1.4.1 | 2026-12-23 | Moved the `astragalomancy-android/` and `astragalomancy-ios/` packaging projects into this folder and added them to `.gitignore`; updated build scripts and docs for the new paths; rebuilt the Android APK |
 
 Earlier versions are reconstructed from the repository history before versioning was introduced; 1.4.0 is the first release with an explicit `VERSION` file.
 
