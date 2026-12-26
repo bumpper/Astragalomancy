@@ -1,17 +1,16 @@
 {
   "$schema": "https://schema.tauri.app/config/2.0",
   "productName": "Astragalomancy",
-  "version": "1.0.0",
+  "version": "1.5.0",
   "identifier": "center.radius.astragalomancy",
   "build": {
     "beforeDevCommand": "",
     "beforeBuildCommand": "",
-    "devUrl": "../src",
     "frontendDist": "../src"
   },
   "bundle": {
     "active": true,
-    "targets": ["msi", "nsis", "deb", "rpm", "dmg", "app"],
+    "targets": "all",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -28,8 +27,10 @@
       },
       "nsis": {
         "installerIcon": "icons/icon.ico",
-        "installMode": "perUser",
-        "languages": ["en-US"],
+        "installMode": "currentUser",
+        "languages": [
+          "en-US"
+        ],
         "displayLanguageSelector": false
       }
     },
@@ -53,8 +54,8 @@
     "externalBin": [],
     "copyright": "Copyright © 2025 Radius.Center",
     "category": "Utility",
-    "shortDescription": "Ancient Dice Divination with Knuckle Bones",
-    "longDescription": "Practice ancient astragalomancy divination by casting 5 sheep knuckle bones. Ask your question and receive divine guidance through this time-honored Greek fortune-telling method with 56 traditional interpretations."
+    "shortDescription": "Astragalomancy - Divining by the Knuckle Bones",
+    "longDescription": "Cast five sheep knuckle bones on an ancient Greek terrace and read one of 56 traditional astragalomancy oracle verses. Includes the 3D terrace, the four faces, sound and a companion guide, fully offline."
   },
   "app": {
     "windows": [
@@ -70,11 +71,7 @@
       }
     ],
     "security": {
-      "csp": null,
-      "assetProtocol": {
-        "enable": true,
-        "scope": ["**"]
-      }
+      "csp": null
     }
   }
 }

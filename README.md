@@ -4,7 +4,7 @@
 
 [Cast the bones](https://radius.center/astragalomancy/astragalomancy.html) · [Companion guide](https://radius.center/astragalomancy/help.html)
 
-Current version: **1.4.1** — see [Version history](#version-history) and the [version badge on the help page](https://radius.center/astragalomancy/help.html).
+Current version: **1.5.0** — see [Version history](#version-history) and the [version badge on the help page](https://radius.center/astragalomancy/help.html).
 
 ---
 
@@ -12,7 +12,7 @@ A small browser oracle that casts five sheep knuckle bones (astragali) onto a ma
 
 The practice is *astragalomancy* (also spelled *astragyromancy*): divination by casting ankle bones, one of the oldest forms of cleromancy — divination by lots, where chance itself is treated as a message.
 
-**Contents:** [How to use](#how-to-use-the-oracle) · [The four faces](#the-four-faces) · [The old art](#the-old-art-of-astragalomancy) · [How to ask well](#how-to-ask-well) · [Your own set](#if-you-cast-with-your-own-set) · [All 56 readings](#all-fifty-six-readings) · [About this repository](#about-this-repository) · [Install it yourself](#install-it-on-your-own-web-server) · [Android app](#android-app) · [Version history](#version-history) · [FAQ](#questions)
+**Contents:** [How to use](#how-to-use-the-oracle) · [The four faces](#the-four-faces) · [The old art](#the-old-art-of-astragalomancy) · [How to ask well](#how-to-ask-well) · [Your own set](#if-you-cast-with-your-own-set) · [All 56 readings](#all-fifty-six-readings) · [About this repository](#about-this-repository) · [Install it yourself](#install-it-on-your-own-web-server) · [Android app](#android-app) · [Desktop app](#desktop-app) · [Version history](#version-history) · [FAQ](#questions)
 
 ## How to use the oracle
 
@@ -198,6 +198,10 @@ This is a self-contained, static web app — no build step, no dependencies to i
 | `VERSION` | Current app version (semantic `MAJOR.MINOR.PATCH`) — the source of truth for releases. |
 | `manifest.json`, `icons/` | PWA manifest and 192/512/maskable icons for Add to Home Screen and the Android app. |
 | `astragalomancy.apk` | Android app: Trusted Web Activity wrapper around the live site (see [Android app](#android-app)). |
+| `astragalomancy.exe`, `astragalomancy-arm64.exe` | Windows desktop builds (x64, ARM64) — standalone executables (see [Desktop app](#desktop-app)). |
+| `astragalomancy`, `astragalomancy.deb`, `astragalomancy.rpm` | Linux x64 desktop build: binary, Debian/Ubuntu and Fedora/RHEL packages. |
+| `astragalomancy-arm64`, `astragalomancy-arm64.deb`, `astragalomancy-arm64.rpm` | Linux ARM64 desktop build. |
+| `tauri/` | Tauri 2 desktop project (see [`tauri/README.md`](tauri/README.md)). |
 | `INSTALL.sh`, `INSTALL.ps1` | Self-host installers for macOS/Linux and Windows (see [Install it on your own web server](#install-it-on-your-own-web-server)). |
 | `.gitignore` | Keeps the local packaging projects (`astragalomancy-android/`, `astragalomancy-ios/`) out of the repo. |
 | `three.min.js` | Vendored Three.js r152.2 (UMD), used for the 3D terrace and bones. |
@@ -228,13 +232,33 @@ Options: `--yes` / `-Yes` accept the prompts non-interactively, `--dry-run` / `-
 
 ## Android app
 
-`astragalomancy.apk` is the Astragalomancy web app wrapped as an Android Trusted Web Activity, pointing at `https://radius.center/astragalomancy/`. It opens full-screen without browser controls and always shows the live site, so web updates appear in the installed app automatically. The APK's `versionName` mirrors the web app's version (`VERSION`) and its `versionCode` is `major*10000 + minor*100 + patch` (1.4.1 -> 10401).
+`astragalomancy.apk` is the Astragalomancy web app wrapped as an Android Trusted Web Activity, pointing at `https://radius.center/astragalomancy/`. It opens full-screen without browser controls and always shows the live site, so web updates appear in the installed app automatically. The APK's `versionName` mirrors the web app's version (`VERSION`) and its `versionCode` is `major*10000 + minor*100 + patch` (1.5.0 -> 10500).
 
 - Download or sideload: `https://radius.center/astragalomancy/astragalomancy.apk` — copy it to the phone and tap it, or `adb install astragalomancy.apk`.
 - Package: `center.radius.astragalomancy`; signing certificate SHA-256 is verified through `https://radius.center/.well-known/assetlinks.json` (the entry to merge is written to `astragalomancy-android/assetlinks.json`).
 - Rebuilt on every release: bump `VERSION`, update the version badge and README, then run the Android build (`cd astragalomancy-android && ./build-apk.sh` on the maintainer's PC), which regenerates the APK as `astragalomancy.apk` in this folder.
 - iOS: `astragalomancy.ipa` is built separately on a Mac from the Xcode project in `astragalomancy-ios/` (`./build-ipa.sh`); releases built on Windows do not include it. On iPhone/iPad the same PWA can be installed from Safari via **Share > Add to Home Screen**.
 - The packaging build projects live inside this folder: `astragalomancy-android/` (TWA generator, Gradle build, signing keystore) and `astragalomancy-ios/` (XcodeGen WKWebView project for macOS). Both are listed in `.gitignore` so they stay out of the repo; because `astragalomancy-android/` holds the signing keystore and its passwords, never upload `astragalomancy-android/` or `astragalomancy-ios/` to the web server.
+
+## Desktop app
+
+Native offline builds of Astragalomancy using **Tauri 2** (2.13.1). The web app is copied into `tauri/src/` and embedded in the executable, so the desktop builds need no browser and no internet connection (Google Fonts fall back to system serif fonts offline). The Tauri project lives in `tauri/`; see [`tauri/README.md`](tauri/README.md) for the build recipe (Windows, Linux via the VPS Docker container, macOS on a Mac, each for x64 and ARM64).
+
+The built files sit next to `astragalomancy.html` in this folder:
+
+| OS | Architecture | Files |
+| --- | --- | --- |
+| Windows | x64 | `astragalomancy.exe` — standalone executable, no installer |
+| Windows | ARM64 | `astragalomancy-arm64.exe` — standalone executable, no installer |
+| Linux | x64 | `astragalomancy` (binary), `astragalomancy.deb`, `astragalomancy.rpm` |
+| Linux | ARM64 | `astragalomancy-arm64` (binary), `astragalomancy-arm64.deb`, `astragalomancy-arm64.rpm` |
+| macOS | Apple Silicon | `astragalomancy-arm64.dmg` (built on a Mac) |
+| macOS | Intel | `astragalomancy.dmg` (built on a Mac) |
+
+- ARM64 deliverables always carry the `-arm64` suffix.
+- The version displayed in the app (on the help page) and stored in the packages is synced from `VERSION` by `tauri/scripts/sync-web.sh`.
+- The desktop builds are refreshed on every app update, together with the APK and IPA, so they stay in step with `VERSION`.
+- The macOS builds are produced on macOS only (Tauri needs the Xcode SDK); until they are built on a Mac there are no `.dmg` files in the folder, and on macOS the web app can still be used from Safari.
 
 ## Version history
 
@@ -244,6 +268,7 @@ Versioning is semantic (`MAJOR.MINOR.PATCH`): new features bump the minor versio
 2. The **Current version** line at the top of this README (`Current version: **X.Y.Z**`) and a new row in the [Version history](#version-history) table
 3. The version badge at the top of `help.html` and the `app-version` meta tags in `astragalomancy.html` and `help.html`
 4. The Android `versionName` (via `astragalomancy-android/build-apk.sh`, which reads `VERSION`) and the IPA build number on macOS (`astragalomancy-ios/build-ipa.sh`)
+5. The Tauri desktop project — `tauri/scripts/sync-web.sh` copies the web app into `tauri/src/` and writes `VERSION` into `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `src-tauri/Cargo.lock`; then rebuild the desktop packages (`astragalomancy.exe`, `astragalomancy-arm64.exe`, the Linux binaries/deb/rpm and, on a Mac, the `.dmg` files)
 
 | Version | Date | Changes |
 |---------|------|---------|
@@ -256,6 +281,7 @@ Versioning is semantic (`MAJOR.MINOR.PATCH`): new features bump the minor versio
 | 1.3.1 | 2026-12-07 | README with all 56 verses, repo metadata, and SEO (structured data, social cards, canonical URLs) |
 | 1.4.0 | 2026-12-23 | Version tracking (`VERSION` file and version badge on the help page), PWA manifest and icons, Android APK (`astragalomancy.apk`), iOS project scaffold, and `INSTALL.sh` / `INSTALL.ps1` installers |
 | 1.4.1 | 2026-12-23 | Moved the `astragalomancy-android/` and `astragalomancy-ios/` packaging projects into this folder and added them to `.gitignore`; updated build scripts and docs for the new paths; rebuilt the Android APK |
+| 1.5.0 | 2026-12-25 | Tauri desktop apps updated to Tauri 2.13.1 with the current web app embedded; standalone Windows exe (x64 + ARM64), Linux binary/deb/rpm (x64 + ARM64), macOS build instructions; desktop builds versioned from `VERSION` |
 
 Earlier versions are reconstructed from the repository history before versioning was introduced; 1.4.0 is the first release with an explicit `VERSION` file.
 
