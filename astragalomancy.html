@@ -15,15 +15,15 @@
     <meta name="robots" content="FOLLOW,INDEX" />
 
     <!-- Canonical URL -->
-    <link rel="canonical" href="https://radius.center/astragalomancy/astragalomancy.html">
+    <link rel="canonical" href="astragalomancy.html">
 
     <!-- Open Graph Meta Tags -->
     <meta property="og:title" content="Astragalomancy - Ancient Knuckle Bone Divination">
     <meta property="og:description" content="Toss five sheep knuckle bones on an ancient Greek terrace and receive guidance from this time-honored oracle">
-    <meta property="og:url" content="https://radius.center/astragalomancy/astragalomancy.html">
+    <meta property="og:url" content="astragalomancy.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Radius.Center">
-    <meta property="og:image" content="https://radius.center/astragalomancy/greece-bg.jpg">
+    <meta property="og:image" content="greece-bg.jpg">
     <meta property="og:image:width" content="1792">
     <meta property="og:image:height" content="1024">
     <meta property="og:image:alt" content="Marble terrace of an ancient Greek temple overlooking the Aegean Sea at sunset">
@@ -33,12 +33,12 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Astragalomancy - Ancient Bone Divination">
     <meta name="twitter:description" content="Cast five sheep knuckle bones on an ancient Greek terrace and read one of 56 traditional oracle verses.">
-    <meta name="twitter:image" content="https://radius.center/astragalomancy/greece-bg.jpg">
+    <meta name="twitter:image" content="greece-bg.jpg">
     <meta name="twitter:image:alt" content="Marble terrace of an ancient Greek temple overlooking the Aegean Sea at sunset">
 
     <!-- Language and Hreflang -->
     <meta name="language" content="en">
-    <link rel="alternate" hreflang="en" href="https://radius.center/astragalomancy/astragalomancy.html">
+    <link rel="alternate" hreflang="en" href="astragalomancy.html">
 
     <!-- Structured Data -->
     <script type="application/ld+json">
@@ -47,8 +47,8 @@
       "@type": "WebApplication",
       "name": "Astragalomancy Divination Tool",
       "description": "Ancient Greek knuckle bone divination system for spiritual guidance and fortune telling, cast as a three-dimensional oracle game",
-      "url": "https://radius.center/astragalomancy/astragalomancy.html",
-      "image": "https://radius.center/astragalomancy/greece-bg.jpg",
+      "url": "astragalomancy.html",
+      "image": "greece-bg.jpg",
       "applicationCategory": "Entertainment",
       "operatingSystem": "Web Browser",
       "browserRequirements": "Requires JavaScript and WebGL",
@@ -62,18 +62,50 @@
       "creator": {
         "@type": "Organization",
         "name": "Radius.Center",
-        "url": "https://radius.center"
+        "url": "../"
       },
       "keywords": ["astragalomancy", "knuckle bone divination", "ancient Greek oracle", "bone casting"],
       "genre": ["Divination", "Ancient Wisdom", "Fortune Telling"]
     }
     </script>
 
+    <!-- Base URL: derived from the domain this file is served on, so the app
+         works unchanged wherever it is uploaded. Links below are relative. -->
+    <script>
+    (function () {
+        var base = new URL('./', window.location.href);
+        var page = new URL('astragalomancy.html', base).href;
+        var image = new URL('greece-bg.jpg', base).href;
+        var site = new URL('../', base).href;
+        window.ASTRAGALOMANCY_BASE_URL = base.href;
+        window.ASTRAGALOMANCY_PAGE_URL = page;
+        function setAttr(selector, attr, value) {
+            var el = document.querySelector(selector);
+            if (el) el.setAttribute(attr, value);
+        }
+        setAttr('link[rel="canonical"]', 'href', page);
+        setAttr('link[rel="alternate"][hreflang="en"]', 'href', page);
+        setAttr('meta[property="og:url"]', 'content', page);
+        setAttr('meta[property="og:image"]', 'content', image);
+        setAttr('meta[name="twitter:image"]', 'content', image);
+        var ld = document.querySelector('script[type="application/ld+json"]');
+        if (ld) {
+            try {
+                var data = JSON.parse(ld.textContent);
+                data.url = page;
+                data.image = image;
+                if (data.creator) data.creator.url = site;
+                ld.textContent = JSON.stringify(data);
+            } catch (err) {}
+        }
+    })();
+    </script>
+
     <link rel="SHORTCUT ICON" href="favicon.png" />
     <link rel="apple-touch-icon" href="icons/icon-192.png" />
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#1a120a" />
-    <meta name="app-version" content="1.5.0" />
+    <meta name="app-version" content="1.6.0" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">

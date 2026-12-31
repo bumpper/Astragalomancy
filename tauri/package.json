@@ -1,6 +1,6 @@
 {
   "name": "astragalomancy",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Astragalomancy - Divining by the Knuckle Bones",
   "scripts": {
     "tauri": "tauri",

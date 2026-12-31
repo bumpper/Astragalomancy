@@ -2,9 +2,9 @@
 
 **Divining by the knuckle bones** — five sheep knuckle bones, four possible faces, fifty-six traditional readings.
 
-[Cast the bones](https://radius.center/astragalomancy/astragalomancy.html) · [Companion guide](https://radius.center/astragalomancy/help.html)
+[Cast the bones](astragalomancy.html) · [Companion guide](help.html)
 
-Current version: **1.5.0** — see [Version history](#version-history) and the [version badge on the help page](https://radius.center/astragalomancy/help.html).
+Current version: **1.6.0** — see [Version history](#version-history) and the [version badge on the help page](help.html).
 
 ---
 
@@ -188,13 +188,14 @@ Every possible combination of five faces has a verse. The table begins with Olym
 
 ## About this repository
 
-This is a self-contained, static web app — no build step, no dependencies to install.
+This is a self-contained, static web app — no build step, no dependencies to install. Every page, script, style, image, manifest and structured-data link inside the app is relative, and the app derives its base URL from whichever domain serves it, so the folder can be uploaded to any domain or subfolder and works as-is (see [Domain portability, frames and CORS](#domain-portability-frames-and-cors)).
 
 | File | Purpose |
 |------|---------|
 | `astragalomancy.html` | The oracle itself: 3D scene, bone physics, sound, interface and oracle data in one file. |
 | `help.html` | The companion guide: instructions, history, the four faces, casting practice and the full reading table. |
 | `index.html` | Landing stub that redirects to `astragalomancy.html` (keeps mobile browsers at the right scale). |
+| `.htaccess` | Apache rules that travel with the folder: `frame-ancestors` and CORS allowlist for the embedding domains, preflight handling, and blocks for local-only files. Ignored by other web servers. |
 | `VERSION` | Current app version (semantic `MAJOR.MINOR.PATCH`) — the source of truth for releases. |
 | `manifest.json`, `icons/` | PWA manifest and 192/512/maskable icons for Add to Home Screen and the Android app. |
 | `astragalomancy.apk` | Android app: Trusted Web Activity wrapper around the live site (see [Android app](#android-app)). |
@@ -230,11 +231,42 @@ Each script:
 
 Options: `--yes` / `-Yes` accept the prompts non-interactively, `--dry-run` / `-DryRun` show what would happen without changing anything, and `--webroot DIR` / `-WebRoot DIR` override the detected document root. `INSTALL.sh` also accepts `--server apache|nginx`.
 
+## Domain portability, frames and CORS
+
+The app has no hard-coded domain. At load, each page works out the folder it was served from (`new URL('./', window.location.href)`), publishes it as `window.ASTRAGALOMANCY_BASE_URL`, and uses it to absolutise its canonical link, `hreflang` alternate, Open Graph / Twitter card URLs and JSON-LD structured data. Everything else — scripts, images, the 56 oracle illustrations, the manifest, links between pages — is already relative, so the same folder works at `https://any-domain.example/astragalomancy/`, at the root of a domain, or on `http://localhost`.
+
+To host it under another domain, upload the folder next to `astragalomancy.html` (keeping `index.html`, `astragalomancy.html`, `help.html`, `manifest.json`, `icons/`, the PNG art, `three.min.js`, `.htaccess` and — if wanted — `astragalomancy.apk`). Do **not** upload `astragalomancy-android/`, `astragalomancy-ios/`, `tauri/node_modules/`, `tauri/src-tauri/target/`, `tauri/src-tauri/gen/`, `.git/`, `.vs/` or `original/`; if the whole working directory is uploaded anyway, `.htaccess` returns 403 for those paths.
+
+**Allowed embedding domains.** On Apache (with `AllowOverride All`), the folder's `.htaccess`:
+
+- replaces the site-wide `X-Frame-Options` and sets `Content-Security-Policy: frame-ancestors` to `'self'` plus these domains (each scheme and `www.` variant where the domain has a single dot):
+
+  `allacesllc.com`, `bumpper.com`, `bumpper.net`, `dneiderhiser.biz`, `dneiderhiser.com`, `dneiderhiser.me`, `hiddenministries.com`, `radius.center`, `statesmeninvestments.com`, `statesmenrealty.com`, `store.hiddenministries.com`
+
+- echoes `Access-Control-Allow-Origin` for requests whose `Origin` is one of those domains, with `Access-Control-Allow-Methods: GET, HEAD, OPTIONS`, `Access-Control-Allow-Headers: Range, If-None-Match, If-Modified-Since`, `Access-Control-Expose-Headers: Content-Length, Content-Range, ETag`, `Access-Control-Max-Age: 86400` and `Vary: Origin`; preflight `OPTIONS` requests from an allowed origin get `204`. Requests from other origins, or with no `Origin`, receive no CORS headers.
+- sets `Cross-Origin-Resource-Policy: cross-origin` so the files can be used by any embedding page.
+
+All of this is relative to the folder, so `.htaccess` keeps working on any Apache domain and any subfolder; on Nginx or IIS it is ignored (configure `frame-ancestors` and `Access-Control-Allow-Origin` in the server config there instead).
+
+**Embedding on another domain.** Put an iframe on any page of an allowed domain:
+
+```html
+<iframe src="https://radius.center/astragalomancy/astragalomancy.html"
+        title="Astragalomancy"
+        style="display:block;width:100%;height:100vh;border:0"
+        allow="fullscreen; accelerometer; gyroscope"
+        allowfullscreen></iframe>
+```
+
+The framed app loads all of its own assets from its own origin, so it looks like it is served from that origin, while the domain in the browser's address bar is the embedding page's. To instead host the app itself on another domain, point the iframe at that domain's copy (e.g. `https://bumpper.com/astragalomancy/astragalomancy.html`).
+
+**Native wrappers are the exception.** The Android TWA (`astragalomancy.apk`) and the iOS project both target `https://radius.center/astragalomancy/` as their start URL — a TWA cannot follow a domain change without changing its Digital Asset Links host. The web app itself, and the desktop builds, are not tied to any domain.
+
 ## Android app
 
-`astragalomancy.apk` is the Astragalomancy web app wrapped as an Android Trusted Web Activity, pointing at `https://radius.center/astragalomancy/`. It opens full-screen without browser controls and always shows the live site, so web updates appear in the installed app automatically. The APK's `versionName` mirrors the web app's version (`VERSION`) and its `versionCode` is `major*10000 + minor*100 + patch` (1.5.0 -> 10500).
+`astragalomancy.apk` is the Astragalomancy web app wrapped as an Android Trusted Web Activity, pointing at `https://radius.center/astragalomancy/`. It opens full-screen without browser controls and always shows the live site, so web updates appear in the installed app automatically. The APK's `versionName` mirrors the web app's version (`VERSION`) and its `versionCode` is `major*10000 + minor*100 + patch` (1.6.0 -> 10600).
 
-- Download or sideload: `https://radius.center/astragalomancy/astragalomancy.apk` — copy it to the phone and tap it, or `adb install astragalomancy.apk`.
+- Download or sideload: [`astragalomancy.apk`](astragalomancy.apk) (served next to this README, e.g. `https://<your-domain>/astragalomancy/astragalomancy.apk`) — copy it to the phone and tap it, or `adb install astragalomancy.apk`.
 - Package: `center.radius.astragalomancy`; signing certificate SHA-256 is verified through `https://radius.center/.well-known/assetlinks.json` (the entry to merge is written to `astragalomancy-android/assetlinks.json`).
 - Rebuilt on every release: bump `VERSION`, update the version badge and README, then run the Android build (`cd astragalomancy-android && ./build-apk.sh` on the maintainer's PC), which regenerates the APK as `astragalomancy.apk` in this folder.
 - iOS: `astragalomancy.ipa` is built separately on a Mac from the Xcode project in `astragalomancy-ios/` (`./build-ipa.sh`); releases built on Windows do not include it. On iPhone/iPad the same PWA can be installed from Safari via **Share > Add to Home Screen**.
@@ -282,6 +314,7 @@ Versioning is semantic (`MAJOR.MINOR.PATCH`): new features bump the minor versio
 | 1.4.0 | 2026-12-23 | Version tracking (`VERSION` file and version badge on the help page), PWA manifest and icons, Android APK (`astragalomancy.apk`), iOS project scaffold, and `INSTALL.sh` / `INSTALL.ps1` installers |
 | 1.4.1 | 2026-12-23 | Moved the `astragalomancy-android/` and `astragalomancy-ios/` packaging projects into this folder and added them to `.gitignore`; updated build scripts and docs for the new paths; rebuilt the Android APK |
 | 1.5.0 | 2026-12-25 | Tauri desktop apps updated to Tauri 2.13.1 with the current web app embedded; standalone Windows exe (x64 + ARM64), Linux binary/deb/rpm (x64 + ARM64), macOS build instructions; desktop builds versioned from `VERSION` |
+| 1.6.0 | 2026-12-31 | Domain-portable: runtime base URL from the hosting domain, all links, social cards and structured data relative; `.htaccess` with frame-ancestors + CORS allowlist for the 11 domains (with `www.` variants), preflight, and blocks for local-only files; rebuilt APK and desktop builds |
 
 Earlier versions are reconstructed from the repository history before versioning was introduced; 1.4.0 is the first release with an explicit `VERSION` file.
 
