@@ -2,9 +2,9 @@
 
 **Divining by the knuckle bones** — five sheep knuckle bones, four possible faces, fifty-six traditional readings.
 
-[Cast the bones](astragalomancy.html) · [Companion guide](help.html)
+[Cast the bones](https://radius.center/astragalomancy/astragalomancy.html) · [Companion guide](https://radius.center/astragalomancy/help.html)
 
-Current version: **1.6.1** — see [Version history](#version-history) and the [version badge on the help page](help.html).
+Current version: **1.6.1** — see [Version history](#version-history) and the [version badge on the help page](https://radius.center/astragalomancy/help.html).
 
 ---
 
@@ -266,7 +266,7 @@ The framed app loads all of its own assets from its own origin, so it looks like
 
 `astragalomancy.apk` is the Astragalomancy web app wrapped as an Android Trusted Web Activity, pointing at `https://radius.center/astragalomancy/`. It opens full-screen without browser controls and always shows the live site, so web updates appear in the installed app automatically. The APK's `versionName` mirrors the web app's version (`VERSION`) and its `versionCode` is `major*10000 + minor*100 + patch` (1.6.1 -> 10601).
 
-- Download or sideload: [`astragalomancy.apk`](astragalomancy.apk) (served next to this README, e.g. `https://<your-domain>/astragalomancy/astragalomancy.apk`) — copy it to the phone and tap it, or `adb install astragalomancy.apk`.
+- Download or sideload: `https://radius.center/astragalomancy/astragalomancy.apk` — copy it to the phone and tap it, or `adb install astragalomancy.apk`.
 - Package: `center.radius.astragalomancy`; signing certificate SHA-256 is verified through `https://radius.center/.well-known/assetlinks.json` (the entry to merge is written to `astragalomancy-android/assetlinks.json`).
 - Rebuilt on every release: bump `VERSION`, update the version badge and README, then run the Android build (`cd astragalomancy-android && ./build-apk.sh` on the maintainer's PC), which regenerates the APK as `astragalomancy.apk` in this folder.
 - iOS: `astragalomancy.ipa` is built separately on a Mac from the Xcode project in `astragalomancy-ios/` (`./build-ipa.sh`); releases built on Windows do not include it. On iPhone/iPad the same PWA can be installed from Safari via **Share > Add to Home Screen**.
