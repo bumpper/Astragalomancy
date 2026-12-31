@@ -117,7 +117,7 @@ builds both architectures and copies the results into the app folder:
 ./scripts/build-linux-vps.sh
 ```
 
-x64 inside the container (`/work/astragalomancy/tauri`):
+x64 inside the container (staged in `/root/astragalomancy-build/tauri`):
 
 ```bash
 export PATH=/root/.cargo/bin:$PATH
@@ -150,7 +150,7 @@ needed — install the Tauri Linux prerequisites (`libwebkit2gtk-4.1-dev`,
 
 The VPS container is shared by several apps' builds and only has 2 CPUs, so the
 script reuses the compiled dependency cache in
-`/work/scalpel/tauri/src-tauri/target` when it exists (`CARGO_TARGET_DIR`):
+`/root/scalpel-build/tauri/src-tauri/target` when it exists (`CARGO_TARGET_DIR`):
 the `astragalomancy` crate's dependencies are identical to the other apps', so
 only the app crate is compiled and linked. The build runs detached
 (`docker exec -d`) and the script waits for the `*-build.exit` files, so a

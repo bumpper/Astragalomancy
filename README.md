@@ -4,7 +4,7 @@
 
 [Cast the bones](astragalomancy.html) · [Companion guide](help.html)
 
-Current version: **1.6.0** — see [Version history](#version-history) and the [version badge on the help page](help.html).
+Current version: **1.6.1** — see [Version history](#version-history) and the [version badge on the help page](help.html).
 
 ---
 
@@ -264,7 +264,7 @@ The framed app loads all of its own assets from its own origin, so it looks like
 
 ## Android app
 
-`astragalomancy.apk` is the Astragalomancy web app wrapped as an Android Trusted Web Activity, pointing at `https://radius.center/astragalomancy/`. It opens full-screen without browser controls and always shows the live site, so web updates appear in the installed app automatically. The APK's `versionName` mirrors the web app's version (`VERSION`) and its `versionCode` is `major*10000 + minor*100 + patch` (1.6.0 -> 10600).
+`astragalomancy.apk` is the Astragalomancy web app wrapped as an Android Trusted Web Activity, pointing at `https://radius.center/astragalomancy/`. It opens full-screen without browser controls and always shows the live site, so web updates appear in the installed app automatically. The APK's `versionName` mirrors the web app's version (`VERSION`) and its `versionCode` is `major*10000 + minor*100 + patch` (1.6.1 -> 10601).
 
 - Download or sideload: [`astragalomancy.apk`](astragalomancy.apk) (served next to this README, e.g. `https://<your-domain>/astragalomancy/astragalomancy.apk`) — copy it to the phone and tap it, or `adb install astragalomancy.apk`.
 - Package: `center.radius.astragalomancy`; signing certificate SHA-256 is verified through `https://radius.center/.well-known/assetlinks.json` (the entry to merge is written to `astragalomancy-android/assetlinks.json`).
@@ -315,6 +315,7 @@ Versioning is semantic (`MAJOR.MINOR.PATCH`): new features bump the minor versio
 | 1.4.1 | 2026-12-23 | Moved the `astragalomancy-android/` and `astragalomancy-ios/` packaging projects into this folder and added them to `.gitignore`; updated build scripts and docs for the new paths; rebuilt the Android APK |
 | 1.5.0 | 2026-12-25 | Tauri desktop apps updated to Tauri 2.13.1 with the current web app embedded; standalone Windows exe (x64 + ARM64), Linux binary/deb/rpm (x64 + ARM64), macOS build instructions; desktop builds versioned from `VERSION` |
 | 1.6.0 | 2026-12-31 | Domain-portable: runtime base URL from the hosting domain, all links, social cards and structured data relative; `.htaccess` with frame-ancestors + CORS allowlist for the 11 domains (with `www.` variants), preflight, and blocks for local-only files; rebuilt APK and desktop builds |
+| 1.6.1 | 2026-12-31 | Removed the contact email address from the help page footer and README; rebuilt APK and desktop builds |
 
 Earlier versions are reconstructed from the repository history before versioning was introduced; 1.4.0 is the first release with an explicit `VERSION` file.
 
@@ -364,4 +365,4 @@ It is an oracle in the classical sense: a prompt for reflection cast in the form
 
 ---
 
-Part of [radius.center](https://radius.center) · Contact [dan@radius.center](mailto:dan@radius.center)
+Part of [radius.center](https://radius.center)
